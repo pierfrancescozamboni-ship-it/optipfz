@@ -14,7 +14,7 @@ type HmacSha256 = Hmac<Sha256>;
 // In mancanza, si usa un valore finto buono solo per le prove in locale.
 fn secret() -> Vec<u8> {
     let s = option_env!("OPTIPFZ_LICENSE_SECRET").unwrap_or("00SEGRETO-DI-PROVA-NON-USARE-IN-PRODUZIONE00");
-    s.as_bytes().to_vec()
+    hex::decode(s.trim()).unwrap_or_else(|_| s.as_bytes().to_vec())
 }
 
 const DAYS_1970_TO_2020: i64 = 18262; // giorni dal 1970-01-01 al 2020-01-01
