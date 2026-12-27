@@ -1,0 +1,33 @@
+name: Costruisci OptiPFZ
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Scarica i file del progetto
+        uses: actions/checkout@v4
+
+      - name: Prepara Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Memorizza le dipendenze
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Costruisci e firma OptiPFZ
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          OPTIPFZ_LICENSE_SECRET: ${{ secrets.OPTIPFZ_LICENSE_SECRET }}
+        with:
+          releaseId: ${{ github.event.release.id }}
