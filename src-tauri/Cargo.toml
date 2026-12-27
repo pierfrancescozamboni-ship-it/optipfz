@@ -1,0 +1,26 @@
+[package]
+name = "optipfz"
+version = "1.0.0"
+description = "OptiPFZ - ottimizzatore di taglio"
+authors = ["Pier Francesco Zamboni"]
+edition = "2021"
+
+[lib]
+name = "optipfz_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-updater = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hmac = "0.12"
+sha2 = "0.10"
+hex = "0.4"
+data-encoding = "2"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.52"

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "OptiPFZ",
+  "version": "1.0.0",
+  "identifier": "com.digitwin.optipfz",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "OptiPFZ – Digi-T-Win",
+        "width": 1280,
+        "height": 820,
+        "resizable": true
+      }
+    ],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "createUpdaterArtifacts": true,
+    "publisher": "Pier Francesco Zamboni"
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE5MTA0RkM4REYxMjY2MTYKUldRV1poTGZ5RThRR1c1dTVCSHB3MmR4MldQaGJHUnc2T1pIR1ZoRGttT3ZRQ2FhUHoyRGYvQVAK",
+      "endpoints": [
+        "https://github.com/TUO-UTENTE/optipfz/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

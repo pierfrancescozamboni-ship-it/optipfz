@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiPFZ</title>
+<style>
+  :root{ --bg:#0f1c2e; --card:#17283f; --line:#2b4a6b; --gold:#f0b428; --txt:#e8eef6; --dim:#9fb3c8; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#0f1c2e;color:#e8eef6;
+       height:100vh;display:flex;align-items:center;justify-content:center}
+  .card{background:#17283f;border:1px solid #2b4a6b;border-radius:14px;padding:30px 34px;width:460px;
+        box-shadow:0 10px 40px rgba(0,0,0,.4)}
+  h1{margin:0 0 4px;font-size:22px}
+  .sub{color:#9fb3c8;font-size:13px;margin-bottom:22px}
+  .mc{background:#0f1c2e;border:1px dashed #3a5680;border-radius:8px;padding:12px;text-align:center;
+      font-size:26px;letter-spacing:4px;font-weight:700;color:#f0b428;margin:10px 0 4px;text-transform:uppercase}
+  label{font-size:13px;color:#9fb3c8}
+  input{width:100%;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #3a5680;background:#0f1c2e;
+        color:#e8eef6;font-size:18px;letter-spacing:2px;text-align:center;text-transform:uppercase}
+  button{width:100%;margin-top:16px;padding:13px;border:0;border-radius:8px;background:#f0b428;color:#1a365d;
+         font-size:16px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  .msg{margin-top:14px;font-size:14px;min-height:20px}
+  .err{color:#ff8a8a}.ok{color:#8ae6a0}
+  .foot{margin-top:20px;font-size:11px;color:#6b8199;text-align:center}
+  .hide{display:none}
+  .spin{text-align:center;color:#9fb3c8;font-size:15px;padding:30px 0}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div id="loading" class="spin">Avvio di OptiPFZ…</div>
+
+    <div id="gate" class="hide">
+      <h1>OptiPFZ</h1>
+      <div class="sub">Attivazione del programma su questo computer</div>
+
+      <div id="box-attiva">
+        <label>Codice di questo PC (comunicalo per ricevere lo sblocco):</label>
+        <div class="mc" id="mc">--------</div>
+        <label>Incolla qui il codice di sblocco ricevuto:</label>
+        <input id="code" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">
+        <button id="btn">Attiva</button>
+        <div class="msg" id="msg"></div>
+      </div>
+
+      <div class="foot">Digi-T-Win · OptiPFZ · Pier Francesco Zamboni</div>
+    </div>
+  </div>
+
+<script>
+  const invoke = (c,a) => window.__TAURI__.core.invoke(c,a);
+  const $ = id => document.getElementById(id);
+
+  function fmtInput(v){
+    let s = v.replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,16);
+    return s.replace(/(.{4})/g,'$1-').replace(/-$/,'');
+  }
+
+  async function tryUpdate(){
+    try{
+      const r = await invoke('update_now');
+      if(r === 'updated'){
+        alert('È stato installato un aggiornamento di OptiPFZ. Il programma si riavvia.');
+        await invoke('do_restart');
+        return true;
+      }
+    }catch(e){ /* offline o nessun aggiornamento: si prosegue */ }
+    return false;
+  }
+
+  function showGate(st){
+    $('loading').classList.add('hide');
+    $('gate').classList.remove('hide');
+    invoke('machine_code').then(c => $('mc').textContent = c);
+    if(st && st.state === 'scaduta'){
+      $('msg').className='msg err';
+      $('msg').textContent = 'Licenza scaduta il '+st.expiry+'. Serve un nuovo codice di sblocco.';
+    } else if(st && st.state === 'non_valida'){
+      $('msg').className='msg err';
+      $('msg').textContent = 'La licenza salvata non è valida su questo PC.';
+    } else if(st && st.state === 'data_indietro'){
+      $('msg').className='msg err';
+      $('msg').textContent = 'La data del computer risulta spostata indietro. Correggi la data del PC.';
+    }
+  }
+
+  async function boot(){
+    let st;
+    try{ st = await invoke('license_status'); }
+    catch(e){ $('loading').textContent = 'Errore di avvio: '+e; return; }
+    if(st.valid){
+      await tryUpdate();
+      location.replace('app.html');
+      return;
+    }
+    showGate(st);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const inp = $('code');
+    inp.addEventListener('input', e => {
+      const p = e.target.selectionStart;
+      e.target.value = fmtInput(e.target.value);
+    });
+    $('btn').addEventListener('click', async () => {
+      $('btn').disabled = true;
+      $('msg').className='msg'; $('msg').textContent='';
+      try{
+        const r = await invoke('activate', { code: inp.value });
+        if(r.ok){
+          $('msg').className='msg ok'; $('msg').textContent = r.msg + ' Avvio…';
+          setTimeout(()=>location.replace('app.html'), 900);
+        }else{
+          $('msg').className='msg err'; $('msg').textContent = r.msg;
+          $('btn').disabled = false;
+        }
+      }catch(e){
+        $('msg').className='msg err'; $('msg').textContent = 'Errore: '+e;
+        $('btn').disabled = false;
+      }
+    });
+    boot();
+  });
+</script>
+</body>
+</html>
