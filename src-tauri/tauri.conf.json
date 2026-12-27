@@ -35,7 +35,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE5MTA0RkM4REYxMjY2MTYKUldRV1poTGZ5RThRR1c1dTVCSHB3MmR4MldQaGJHUnc2T1pIR1ZoRGttT3ZRQ2FhUHoyRGYvQVAK",
       "endpoints": [
-        "https://github.com/TUO-UTENTE/optipfz/releases/latest/download/latest.json"
+        "https://github.com/pierfrancescozamboni-ship-it/optipfz/releases/latest/download/latest.json"
       ]
     }
   }
